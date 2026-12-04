@@ -61,5 +61,6 @@ las prácticas:
 -   [Fundamentos de JS III](./enunciados/fundamentos_js_III.md)
 -   [Interacción con HTML](./enunciados/interaccionHTML.md)
 -   [Eventos en JavaScript](./enunciados/eventos.md)
+-   [Formularios y JavaScript](./enunciados/formularios.md)
 
 

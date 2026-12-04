@@ -16,12 +16,14 @@ jobs:
 
     steps:
       # Paso 1: clonar el repositorio
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         # Paso 2: utilizar la versión de Node correspondiente
         with:
-          node-version: '24'
-      
+          node-version: '26'
+          cache: "npm"
+          cache-dependency-path: package-lock.json
+         
       # npm ci es "clean install", parecido a "npm install" pero con una instalación limpia
       - name: Instalar dependencias del proyecto
         run: npm ci
