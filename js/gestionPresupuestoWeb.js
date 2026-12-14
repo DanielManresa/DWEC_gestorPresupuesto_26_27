@@ -156,6 +156,57 @@ if (btnAnyadirGasto) {
     btnAnyadirGasto.addEventListener("click", nuevoGastoWeb);
 }
 
+function nuevoGastoWebFormulario(event) {
+    let plantillaFormulario = document.getElementById("formulario-template").content.cloneNode(true);
+    let formulario = plantillaFormulario.querySelector("form");
+
+    formulario.addEventListener("submit", enviarNuevoGastoFormulario);
+
+    let botonCancelar = formulario.querySelector("button.cancelar");
+    let manejadorCancelar = new CancelarFormularioHandle();
+    manejadorCancelar.formulario = formulario;
+    manejadorCancelar.boton = event.currentTarget;
+    botonCancelar.addEventListener("click", manejadorCancelar);
+
+    event.currentTarget.setAttribute("disabled", "");
+
+    document.getElementById("controlesprincipales").append(plantillaFormulario);
+}
+
+function enviarNuevoGastoFormulario(event) {
+    event.preventDefault();
+
+    let formulario = event.currentTarget;
+
+    let descripcion = formulario.elements.descripcion.value;
+    let valor = Number(formulario.elements.valor.value);
+    let fecha = formulario.elements.fecha.value;
+    let etiquetas = formulario.elements.etiquetas.value
+        .split(",")
+        .map(etiqueta => etiqueta.trim())
+        .filter(etiqueta => etiqueta !== "");
+
+    let nuevoGasto = new logica.CrearGasto(descripcion, valor, fecha, ...etiquetas);
+    logica.anyadirGasto(nuevoGasto);
+
+    repintar();
+
+    formulario.remove();
+    document.getElementById("anyadirgasto-formulario").removeAttribute("disabled");
+}
+
+function CancelarFormularioHandle() {
+    this.handleEvent = function() {
+        this.formulario.remove();
+        this.boton.removeAttribute("disabled");
+    };
+}
+
+let btnAnyadirGastoFormulario = document.getElementById("anyadirgasto-formulario");
+if (btnAnyadirGastoFormulario) {
+    btnAnyadirGastoFormulario.addEventListener("click", nuevoGastoWebFormulario);
+}
+
 function EditarHandle(){
     this.handleEvent = function(){
         let anyo = this.gasto.fecha.getFullYear();
@@ -205,5 +256,7 @@ export {
     nuevoGastoWeb,
     EditarHandle,
     BorrarHandle,
-    BorrarEtiquetasHandle
+    BorrarEtiquetasHandle,
+    nuevoGastoWebFormulario,
+    CancelarFormularioHandle
 }
