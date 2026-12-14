@@ -70,6 +70,16 @@ function mostrarGastoWeb(idElemento, gasto) {
     botonBorrar.addEventListener("click", manejadorBorrar);
     divGasto.appendChild(botonBorrar);
 
+    let botonEditarFormulario = document.createElement("button");
+    botonEditarFormulario.type = "button";
+    botonEditarFormulario.className = "gasto-editar-formulario";
+    botonEditarFormulario.textContent = "Editar (formulario)";
+
+    let manejadorEditarFormulario = new EditarHandleFormulario();
+    manejadorEditarFormulario.gasto = gasto;
+    botonEditarFormulario.addEventListener("click", manejadorEditarFormulario);
+    divGasto.appendChild(botonEditarFormulario);
+
     elemento.appendChild(divGasto);
     
 }
@@ -244,6 +254,11 @@ function BorrarEtiquetasHandle() {
     this.handleEvent = function() {
         this.gasto.borrarEtiquetas(this.etiqueta);
         repintar();
+    };
+}
+
+function EditarHandleFormulario() {
+    this.handleEvent = function(event) {
     };
 }
 
