@@ -259,6 +259,54 @@ function BorrarEtiquetasHandle() {
 
 function EditarHandleFormulario() {
     this.handleEvent = function(event) {
+        let plantillaFormulario = document.getElementById("formulario-template").content.cloneNode(true);
+        let formulario = plantillaFormulario.querySelector("form");
+
+        let anyo = this.gasto.fecha.getFullYear();
+        let mes = String(this.gasto.fecha.getMonth() + 1).padStart(2, '0');
+        let dia = String(this.gasto.fecha.getDate()).padStart(2, '0');
+
+        formulario.elements.descripcion.value = this.gasto.descripcion;
+        formulario.elements.valor.value = this.gasto.valor;
+        formulario.elements.fecha.value = `${anyo}-${mes}-${dia}`;
+        formulario.elements.etiquetas.value = this.gasto.etiquetas.join(",");
+
+        let manejadorEnviar = new EnviarEditarFormularioHandle();
+        manejadorEnviar.gasto = this.gasto;
+        formulario.addEventListener("submit", manejadorEnviar);
+
+        let botonEditar = event.currentTarget;
+        let botonCancelar = formulario.querySelector("button.cancelar");
+        let manejadorCancelar = new CancelarFormularioHandle();
+        manejadorCancelar.formulario = formulario;
+        manejadorCancelar.boton = botonEditar;
+        botonCancelar.addEventListener("click", manejadorCancelar);
+
+        botonEditar.setAttribute("disabled", "");
+
+        botonEditar.parentNode.append(plantillaFormulario);
+    };
+}
+
+function EnviarEditarFormularioHandle() {
+    this.handleEvent = function(event) {
+        event.preventDefault();
+
+        let formulario = event.currentTarget;
+
+        this.gasto.actualizarDescripcion(formulario.elements.descripcion.value);
+        this.gasto.actualizarValor(Number(formulario.elements.valor.value));
+        this.gasto.actualizarFecha(formulario.elements.fecha.value);
+
+        let etiquetas = formulario.elements.etiquetas.value
+            .split(",")
+            .map(etiqueta => etiqueta.trim())
+            .filter(etiqueta => etiqueta !== "");
+
+        this.gasto.borrarEtiquetas(...this.gasto.etiquetas);
+        this.gasto.anyadirEtiquetas(...etiquetas);
+
+        repintar();
     };
 }
 
@@ -273,5 +321,7 @@ export {
     BorrarHandle,
     BorrarEtiquetasHandle,
     nuevoGastoWebFormulario,
-    CancelarFormularioHandle
+    CancelarFormularioHandle,
+    EditarHandleFormulario,
+    EnviarEditarFormularioHandle
 }
